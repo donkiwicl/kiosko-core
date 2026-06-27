@@ -1,0 +1,36 @@
+[submodule "ventas"]
+	path = ventas
+	url = https://github.com/erickzenRASHOLAS/kiosko-ventas
+[submodule "pagos"]
+	path = pagos
+	url = https://github.com/erickzenRASHOLAS/kiosko-pagos
+[submodule "promociones"]
+	path = promociones
+	url = https://github.com/erickzenRASHOLAS/kiosko-promociones
+[submodule "eureka-server"]
+	path = eureka-server
+	url = https://github.com/erickzenRASHOLAS/eureka-server
+[submodule "usuarios"]
+	path = usuarios
+	url = https://github.com/erickzenRASHOLAS/kiosko-usuarios
+[submodule "proveedores"]
+	path = proveedores
+	url = https://github.com/angelmmg25/Kiosko-proveedores
+[submodule "auditoria"]
+	path = auditoria
+	url = https://github.com/angelmmg25/Kiosko-auditoria
+[submodule "clientes"]
+	path = clientes
+	url = https://github.com/angelmmg25/Kiosko-clientes
+[submodule "gateway"]
+	path = gateway
+	url = https://github.com/criscornejor/kiosko-gateway
+[submodule "inventario"]
+	path = inventario
+	url = https://github.com/criscornejor/kiosko-inventario
+[submodule "reportes"]
+	path = reportes
+	url = https://github.com/criscornejor/kiosko-reportes
+[submodule "notificaciones"]
+	path = notificaciones
+	url = https://github.com/criscornejor/kiosko-notificaciones
