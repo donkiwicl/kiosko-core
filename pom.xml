@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>cl.duoc.kiosko</groupId>
+	<artifactId>kiosko-parent</artifactId>
+	<version>1.0.0</version>
+	<packaging>pom</packaging>
+
+	<name>kiosko</name>
+	<description>POM agregador (reactor) que une todos los microservicios del Kiosko</description>
+
+	<!--
+		Este es un POM agregador. No fuerza herencia: cada microservicio conserva
+		su propio spring-boot-starter-parent y sus versiones. Solo permite construir
+		todo el sistema con un unico comando desde la raiz:
+
+			mvn clean install                     (compila todos los modulos)
+			mvn -pl gateway -am spring-boot:run   (un modulo y sus dependencias)
+	-->
+	<modules>
+		<!-- Infraestructura -->
+		<module>eureka-server</module>
+		<module>gateway</module>
+
+		<!-- Microservicios de dominio -->
+		<module>usuarios</module>
+		<module>clientes</module>
+		<module>proveedores</module>
+		<module>inventario</module>
+		<module>ventas</module>
+		<module>pagos</module>
+		<module>promociones</module>
+		<module>notificaciones</module>
+		<module>reportes</module>
+		<module>auditoria</module>
+	</modules>
+
+</project>
