@@ -1,0 +1,261 @@
+version: '3.8'
+
+services:
+  # ========================================
+  # BASE DE DATOS (Múltiples DBs Lógicas)
+  # ========================================
+  mysql-server:
+    image: mysql:8.0
+    container_name: kiosko-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+      - mysql-data:/var/lib/mysql
+    networks:
+      - kiosko-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ========================================
+  # INFRAESTRUCTURA
+  # ========================================
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    container_name: kiosko-eureka
+    ports:
+      - "8761:8761"
+    networks:
+      - kiosko-net
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: kiosko-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      - eureka-server
+
+  # ========================================
+  # MICROSERVICIOS
+  # ========================================
+  ventas:
+    build:
+      context: ./ventas
+      dockerfile: Dockerfile
+    container_name: kiosko-ventas
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_ventas?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  inventario:
+    build:
+      context: ./inventario
+      dockerfile: Dockerfile
+    container_name: kiosko-inventario
+    ports:
+      - "8083:8083" # Ajustar si usa otro puerto
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_inventario?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  pagos:
+    build:
+      context: ./pagos
+      dockerfile: Dockerfile
+    container_name: kiosko-pagos
+    ports:
+      - "8084:8084" # Ajustar si usa otro puerto
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_pagos?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  clientes:
+    build:
+      context: ./clientes
+      dockerfile: Dockerfile
+    container_name: kiosko-clientes
+    ports:
+      - "8085:8085" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_clientes?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  usuarios:
+    build:
+      context: ./usuarios
+      dockerfile: Dockerfile
+    container_name: kiosko-usuarios
+    ports:
+      - "8086:8086" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_usuarios?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  proveedores:
+    build:
+      context: ./proveedores
+      dockerfile: Dockerfile
+    container_name: kiosko-proveedores
+    ports:
+      - "8087:8087" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_proveedores?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  promociones:
+    build:
+      context: ./promociones
+      dockerfile: Dockerfile
+    container_name: kiosko-promociones
+    ports:
+      - "8088:8088" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_promociones?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  notificaciones:
+    build:
+      context: ./notificaciones
+      dockerfile: Dockerfile
+    container_name: kiosko-notificaciones
+    ports:
+      - "8089:8089" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_notificaciones?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  reportes:
+    build:
+      context: ./reportes
+      dockerfile: Dockerfile
+    container_name: kiosko-reportes
+    ports:
+      - "8090:8090" # Ajustar
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_reportes?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - kiosko-net
+    depends_on:
+      mysql-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  # auditoria: (Repositorio actualmente inaccesible localmente, puedes descomentarlo cuando se solucione)
+  #   build:
+  #     context: ./auditoria
+  #     dockerfile: Dockerfile
+  #   container_name: kiosko-auditoria
+  #   ports:
+  #     - "8091:8091"
+  #   environment:
+  #     - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/kiosko_auditoria?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+  #     - SPRING_DATASOURCE_USERNAME=root
+  #     - SPRING_DATASOURCE_PASSWORD=root
+  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+  #   networks:
+  #     - kiosko-net
+  #   depends_on:
+  #     mysql-server:
+  #       condition: service_healthy
+  #     eureka-server:
+  #       condition: service_started
+
+networks:
+  kiosko-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
